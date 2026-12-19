@@ -70,6 +70,23 @@ const networks = geo ? ranked([
     [{ asn: 396982, name: 'Google LLC' }, 0.05], [{ asn: 63949, name: 'Akamai Connected Cloud' }, 0.04], [{ asn: 4134, name: 'Chinanet' }, 0.03], [{ asn: 64512, name: '' }, 0.02],
 ]) : [];
 
+// AI crawlers read real pages, apart from the probes: [operator, share of the week, [crawler, share within the operator]…]
+const AI = [
+    ['openai', 0.3, [['GPTBot', 0.7], ['OAI-SearchBot', 0.2], ['ChatGPT-User', 0.1]]],
+    ['bytedance', 0.2, [['Bytespider', 1]]],
+    ['anthropic', 0.16, [['ClaudeBot', 0.8], ['Claude-User', 0.2]]],
+    ['meta', 0.12, [['meta-externalagent', 1]]],
+    ['amazon', 0.08, [['Amazonbot', 1]]],
+    ['commoncrawl', 0.06, [['CCBot', 1]]],
+    ['perplexity', 0.05, [['PerplexityBot', 0.6], ['Perplexity-User', 0.4]]],
+    ['ai2', 0.03, [['AI2Bot', 1]]],
+];
+const aiWeek = has('--empty') ? 0 : rand(300, 900);
+const operators = AI.map(([id, share, agents]) => {
+    const list = agents.map(([name, s]) => ({ name, count: Math.round(aiWeek * share * s) })).filter(a => a.count > 0);
+    return { id, count: list.reduce((sum, a) => sum + a.count, 0), agents: list };
+}).filter(o => o.count > 0);
+
 const requests24 = hourly.slice(-24).reduce((a, b) => a + b, 0);
 const payload = {
     generated_at: new Date(now).toISOString().replace(/\.\d+Z$/, 'Z'),
@@ -81,6 +98,7 @@ const payload = {
     families,
     countries,
     networks,
+    ai: { last24: Math.round(aiWeek / 7), operators },
 };
 
 mkdirSync(join(ROOT, 'data/noise'), { recursive: true });

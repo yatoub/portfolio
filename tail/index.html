@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YATOUB // TAIL</title>
-    <meta name="description" content="Le bruit de fond d'Internet : ce que les robots viennent chercher sur yatoub.dev, d'où ils viennent et à quel rythme.">
+    <meta name="description" content="Le bruit de fond d'Internet : ce que les robots viennent chercher sur yatoub.dev, d'où ils viennent, à quel rythme, et quels robots d'IA lisent le site.">
     <link rel="canonical" href="https://yatoub.dev/tail/">
     <link rel="stylesheet" href="/assets/fonts/fonts.css">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -92,6 +92,21 @@
                     <figure class="tl-map" id="map" hidden></figure>
                     <div class="tl-split" id="origin"></div>
                     <p class="tl-note" id="geoNote"></p>
+                </div>
+            </section>
+
+            <!-- ── Robots d'IA : comptés à part, quelle que soit la réponse ; masqué si l'export n'a pas ce bloc ── -->
+            <section class="section section-alt" id="aiSection" hidden>
+                <div class="container">
+                    <div class="section-header">
+                        <span class="sh-index">04</span>
+                        <h2 class="sh-title"><span data-i18n="sec.ai">ROBOTS IA</span><span class="title-cursor">_</span></h2>
+                        <div class="sh-line"></div>
+                    </div>
+                    <p class="tl-text" data-i18n="ai.intro"></p>
+                    <p class="tl-meta" id="aiLast24"></p>
+                    <div class="tl-families" id="aiOperators"></div>
+                    <p class="tl-meta" id="aiNote"></p>
                 </div>
             </section>
         </div>

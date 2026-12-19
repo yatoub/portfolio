@@ -12,6 +12,8 @@ const translations = new Function(`${read('tail/translations.js')}; return trans
 
 // Output of the real exporter (noise_export.py, homelab-ansible) on a test Caddy log
 const real = JSON.parse(read('tools/fixtures/noise.json'));
+// Same exporter, after AI crawlers were added, on a synthetic log (probes, AI crawlers on 200 and 404, a visitor, a LAN address)
+const realAi = JSON.parse(read('tools/fixtures/noise-ai.json'));
 const at = Date.parse(real.generated_at);
 const MIN = 60 * 1000;
 
@@ -44,8 +46,38 @@ test('every family the exporter can emit is described in both languages', () => 
     }
 });
 
-test('the fixture carries no address', () => {
-    assert.doesNotMatch(read('tools/fixtures/noise.json'), /\b\d{1,3}(\.\d{1,3}){3}\b/);
+test('the fixtures carry no address', () => {
+    for (const f of ['noise.json', 'noise-ai.json']) assert.doesNotMatch(read(`tools/fixtures/${f}`), /\b\d{1,3}(\.\d{1,3}){3}\b/, f);
+});
+
+test('every AI operator the exporter can emit is described in both languages', () => {
+    // AI_CRAWLERS of noise_export.py ; a new operator there needs its entry here
+    const ids = ['openai', 'anthropic', 'google', 'meta', 'bytedance', 'amazon', 'perplexity', 'commoncrawl', 'mistral', 'cohere', 'ai2', 'diffbot', 'you'];
+    for (const o of realAi.ai.operators) assert.ok(ids.includes(o.id), `fixture operator ${o.id}`);
+    for (const lang of ['en', 'fr']) {
+        assert.deepEqual(Object.keys(translations[lang].operators).sort(), [...ids].sort(), lang);
+        for (const id of ids) assert.ok(translations[lang].operators[id].name && translations[lang].operators[id].what, `${lang}: ${id}`);
+    }
+});
+
+test('AI crawlers of the real exporter are read apart from the probes', () => {
+    const crawlers = T.ai(realAi);
+    assert.equal(crawlers.total, 16);
+    assert.equal(crawlers.last24, 15, 'a visit three days ago is in the week, not in the last 24 h');
+    assert.deepEqual(crawlers.operators.map(o => o.id).slice(0, 2), ['openai', 'anthropic']);
+    assert.deepEqual(crawlers.operators[0].agents.map(a => [a.name, a.count]), [['GPTBot', 6], ['ChatGPT-User', 1]]);
+    // GPTBot followed a dead link: it is an AI crawler, not a probe
+    assert.equal(realAi.last24.requests, 3);
+    assert.equal(T.summarize(realAi, Date.parse(realAi.generated_at)).state, 'ok');
+});
+
+test('ai is null for an export without the block, and tolerates junk', () => {
+    assert.equal(T.ai(real), null);
+    assert.equal(T.ai(null), null);
+    assert.equal(T.ai(sample({ ai: { last24: 3 } })), null);
+    const crawlers = T.ai(sample({ ai: { last24: -2, operators: [{ id: 'x', count: 4, agents: [{ name: 'A', count: 3 }, { name: 7, count: 1 }, null] }, { id: 'y', count: 0 }, null] } }));
+    assert.deepEqual(crawlers, { last24: 0, total: 4, operators: [{ id: 'x', count: 4, share: 1, width: 1, agents: [{ name: 'A', count: 3, share: 0.75, width: 1 }] }] });
+    assert.deepEqual(T.ai(sample({ ai: { last24: 0, operators: [] } })), { last24: 0, total: 0, operators: [] });
 });
 
 test('data older than 30 minutes is stale, never shown as live', () => {

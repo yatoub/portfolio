@@ -70,6 +70,15 @@ const TailCore = (() => {
         return pct < 1 ? '<1' : String(pct);
     }
 
+    // AI crawlers, counted apart from probes whatever the answer → null when the export has no such block (older exporter)
+    // { last24, total, operators: ranked [{ id, count, share, width, agents: ranked [{ name, count, … }] }] }
+    function ai(data) {
+        const block = data?.ai;
+        if (!block || typeof block !== 'object' || !Array.isArray(block.operators)) return null;
+        const operators = ranked(block.operators).map(o => ({ ...o, agents: ranked(o.agents).filter(a => typeof a.name === 'string') }));
+        return { last24: count(block.last24), total: operators.reduce((sum, o) => sum + o.count, 0), operators };
+    }
+
     /* ── World map: map is the generated TailMap (tail/map.js) ── */
     // Land cells of the dot matrix → [[col, row], …]
     function landCells(map) {
@@ -110,7 +119,7 @@ const TailCore = (() => {
         return out;
     }
 
-    return { STALE_MS, SKEW_MS, HOUR_MS, DAY_MS, summarize, hours, days, heights, peak, rate, ranked, percent, landCells, project, markers, labelled };
+    return { STALE_MS, SKEW_MS, HOUR_MS, DAY_MS, summarize, hours, days, heights, peak, rate, ranked, percent, ai, landCells, project, markers, labelled };
 })();
 
 if (typeof module !== 'undefined') module.exports = TailCore;

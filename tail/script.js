@@ -122,42 +122,76 @@ function renderChart(titleKey, descKey, pts, fmt, nDays, tickEvery) {
     return panel;
 }
 
+// One ranked card: name, count and share, bar, what it is about, and its top items as code
+function rankCard({ name, count, share, width, label, text, listLabel, items }) {
+    const card = el('article', 'tl-family');
+
+    const head = el('div', 'tl-family-head');
+    head.append(el('h3', 'tl-family-name', name));
+    const figure = el('span', 'tl-family-count');
+    figure.append(el('strong', '', num(count)), ` · ${share}`);
+    head.append(figure);
+
+    const track = el('span', 'tl-rank-track');
+    track.setAttribute('aria-hidden', 'true');
+    const bar = el('span', 'tl-rank-bar');
+    bar.style.width = `${width * 100}%`;
+    track.append(bar);
+
+    card.append(head, track, el('p', 'tl-label', label), el('p', 'tl-family-wanted', text));
+
+    if (items.length) {
+        const list = el('ul', 'tl-paths');
+        for (const it of items) {
+            const item = el('li', 'tl-path');
+            item.append(el('code', '', it.code), el('span', 'tl-path-count', tf('fam.times', { n: num(it.count) })));
+            list.append(item);
+        }
+        card.append(el('p', 'tl-label', listLabel), list);
+    }
+    return card;
+}
+
 function renderFamilies(data) {
     const nodes = TailCore.ranked(data.families).map((f) => {
         // Own entries only: an id such as "constructor" must not resolve to Object internals
         const known = Object.hasOwn(translations[currentLang].families, String(f.id));
-        const card = el('article', 'tl-family');
-
-        const head = el('div', 'tl-family-head');
-        head.append(el('h3', 'tl-family-name', known ? t(`families.${f.id}.name`) : t('fam.unknown')));
-        const figure = el('span', 'tl-family-count');
-        figure.append(el('strong', '', num(f.count)), ` · ${tf('fam.share', { pct: TailCore.percent(f.share) })}`);
-        head.append(figure);
-
-        const track = el('span', 'tl-rank-track');
-        track.setAttribute('aria-hidden', 'true');
-        const bar = el('span', 'tl-rank-bar');
-        bar.style.width = `${f.width * 100}%`;
-        track.append(bar);
-
-        card.append(head, track,
-            el('p', 'tl-label', t('fam.wanted')),
-            el('p', 'tl-family-wanted', known ? t(`families.${f.id}.wanted`) : t('fam.unknownWanted')));
-
         const paths = Array.isArray(f.paths) ? f.paths.filter(p => typeof p?.path === 'string') : [];
-        if (paths.length) {
-            const list = el('ul', 'tl-paths');
-            for (const p of paths) {
-                const item = el('li', 'tl-path');
-                item.append(el('code', '', p.path), el('span', 'tl-path-count', tf('fam.times', { n: num(p.count) })));
-                list.append(item);
-            }
-            card.append(el('p', 'tl-label', t('fam.paths')), list);
-        }
-        return card;
+        return rankCard({
+            name: known ? t(`families.${f.id}.name`) : t('fam.unknown'),
+            count: f.count, width: f.width,
+            share: tf('fam.share', { pct: TailCore.percent(f.share) }),
+            label: t('fam.wanted'),
+            text: known ? t(`families.${f.id}.wanted`) : t('fam.unknownWanted'),
+            listLabel: t('fam.paths'),
+            items: paths.map(p => ({ code: p.path, count: p.count })),
+        });
     });
     $('#families').replaceChildren(...nodes);
     $('#windowNote').textContent = tf('fam.windowNote', { n: data.window_days });
+}
+
+// AI crawlers: apart from the probes, hidden when the export predates them
+function renderAi(data) {
+    const crawlers = TailCore.ai(data);
+    $('#aiSection').hidden = !crawlers;
+    if (!crawlers) return;
+
+    const nodes = crawlers.operators.map((o) => {
+        const known = Object.hasOwn(translations[currentLang].operators, String(o.id));
+        return rankCard({
+            name: known ? t(`operators.${o.id}.name`) : t('ai.unknown'),
+            count: o.count, width: o.width,
+            share: tf('ai.share', { pct: TailCore.percent(o.share) }),
+            label: t('ai.what'),
+            text: known ? t(`operators.${o.id}.what`) : t('ai.unknownWhat'),
+            listLabel: t('ai.agents'),
+            items: o.agents.map(a => ({ code: a.name, count: a.count })),
+        });
+    });
+    $('#aiOperators').replaceChildren(...nodes);
+    $('#aiLast24').textContent = crawlers.total ? tf('ai.last24', { n: num(crawlers.last24) }) : '';
+    $('#aiNote').textContent = tf(crawlers.total ? 'ai.windowNote' : 'ai.none', { n: data.window_days });
 }
 
 function countryName(cc) {
@@ -275,6 +309,7 @@ function render() {
 
     renderFamilies(payload);
     renderOrigin(payload);
+    renderAi(payload);
 }
 
 /* ── Boot ── */

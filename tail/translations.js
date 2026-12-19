@@ -2,7 +2,8 @@
    ⚠ Chaînes contenant une apostrophe : délimiteurs "…" obligatoires.
    {x} = variable injectée par tf().
    families.* : une entrée par famille de sonde produite par l'export
-   (FAMILIES dans noise_export.py, dépôt homelab-ansible). */
+   (FAMILIES dans noise_export.py, dépôt homelab-ansible).
+   operators.* : une entrée par opérateur de robots d'IA (AI_CRAWLERS, même fichier). */
 const translations = {
     fr: {
         hero: {
@@ -37,7 +38,7 @@ const translations = {
             byIp: "Sondes visant directement l'adresse IP du serveur, sans connaître le nom du site : {n}, soit {pct} %. Ce sont les robots qui balaient tout Internet, adresse après adresse.",
             other: "Requêtes en 404 ne ressemblant à aucune sonde connue (lien mort, faute de frappe) : {n}. Elles sont comptées, jamais affichées.",
         },
-        sec: { volume: 'VOLUME', targets: 'CIBLES', origin: 'PROVENANCE' },
+        sec: { volume: 'VOLUME', targets: 'CIBLES', origin: 'PROVENANCE', ai: 'ROBOTS IA' },
         vol: {
             hourly: 'par heure, sur {n} jours',
             daily: 'par jour, sur {n} jours',
@@ -71,6 +72,32 @@ const translations = {
             debug: { name: 'Outils de diagnostic', wanted: "Un point de terminaison de débogage resté ouvert en production : Spring Actuator, phpinfo, Swagger, server-status. Ils décrivent l'application de l'intérieur." },
             backup: { name: 'Sauvegardes oubliées', wanted: "Une archive ou un export SQL déposé à la racine « le temps d'une migration » : le site entier et sa base, en un téléchargement." },
             shell: { name: 'Scripts et portes dérobées', wanted: "Un script PHP vulnérable, ou la porte dérobée laissée par un précédent attaquant : les robots se volent aussi les machines entre eux." },
+        },
+        ai: {
+            intro: "Eux ne cherchent pas de faille : ils lisent les vraies pages, pour entraîner un modèle de langage, alimenter un moteur de réponses ou répondre à la question d'un utilisateur. Ils sont comptés à part, quelle que soit la réponse du serveur, et ne figurent dans aucun chiffre plus haut.",
+            last24: "Requêtes de robots d'IA en 24 heures : {n}.",
+            share: '{pct} % de ces requêtes',
+            what: "ce qu'ils en font",
+            agents: 'robots',
+            unknown: 'Autre opérateur',
+            unknownWhat: "Cet opérateur est produit par l'export mais n'a pas encore de description sur cette page.",
+            none: "Aucun robot d'IA connu n'est passé sur les {n} derniers jours.",
+            windowNote: "Sur les {n} derniers jours, pages servies et liens morts confondus. Le robot est reconnu au nom qu'il déclare dans son User-Agent : n'importe qui peut se faire passer pour GPTBot, et un robot peut aussi taire son nom.",
+        },
+        operators: {
+            openai: { name: 'OpenAI', what: "GPTBot collecte pour entraîner les modèles GPT, OAI-SearchBot indexe pour la recherche de ChatGPT, et ChatGPT-User ouvre une page quand un utilisateur le lui demande." },
+            anthropic: { name: 'Anthropic', what: "ClaudeBot collecte pour entraîner les modèles Claude, Claude-SearchBot indexe pour la recherche, et Claude-User ouvre une page à la demande d'un utilisateur. anthropic-ai est un ancien nom." },
+            google: { name: 'Google', what: "Google-CloudVertexBot lit les pages pour les agents que les clients de Google Cloud construisent sur Vertex AI. Gemini, lui, apprend sur ce que lit Googlebot, le robot du moteur de recherche : cela se refuse par le jeton Google-Extended de robots.txt, mais ne se distingue pas dans le journal." },
+            meta: { name: 'Meta', what: "meta-externalagent collecte pour entraîner les modèles Llama et les produits d'IA de Meta ; meta-externalfetcher lit une page à la demande d'un utilisateur." },
+            bytedance: { name: 'ByteDance', what: "Bytespider collecte pour les modèles de la maison mère de TikTok. Il a la réputation de ne pas toujours respecter robots.txt." },
+            amazon: { name: 'Amazon', what: "Amazonbot améliore les services d'Amazon, Alexa comprise, et ce qu'il lit peut servir à entraîner ses modèles d'IA." },
+            perplexity: { name: 'Perplexity', what: "PerplexityBot indexe pour le moteur de réponses Perplexity ; Perplexity-User lit une page quand un utilisateur pose une question." },
+            commoncrawl: { name: 'Common Crawl', what: "CCBot constitue Common Crawl, une archive ouverte du web. C'est l'un des corpus sur lesquels la plupart des grands modèles de langage ont été entraînés : un passage ici nourrit des modèles de nombreuses sociétés." },
+            mistral: { name: 'Mistral AI', what: "MistralAI-User lit une page à la demande d'un utilisateur de Le Chat, l'assistant de Mistral AI." },
+            cohere: { name: 'Cohere', what: "cohere-training-data-crawler collecte pour entraîner les modèles de Cohere ; cohere-ai est l'agent de ses produits." },
+            ai2: { name: 'Ai2', what: "AI2Bot collecte pour les modèles ouverts de l'Allen Institute for AI, dont les données d'entraînement sont publiées." },
+            diffbot: { name: 'Diffbot', what: "Diffbot transforme les pages en données structurées et les revend, entre autres pour entraîner des modèles et alimenter des graphes de connaissances." },
+            you: { name: 'You.com', what: "YouBot indexe pour You.com, un moteur de recherche fondé sur l'IA." },
         },
         geo: {
             intro: "D'où partent les sondes, d'après l'adresse qui les envoie.",
@@ -123,7 +150,7 @@ const translations = {
             byIp: 'Probes aimed straight at the server IP address, without knowing the site name: {n}, or {pct}%. Those are the bots sweeping the whole Internet, address after address.',
             other: 'Requests ending in 404 that look like no known probe (dead link, typo): {n}. They are counted, never shown.',
         },
-        sec: { volume: 'VOLUME', targets: 'TARGETS', origin: 'ORIGIN' },
+        sec: { volume: 'VOLUME', targets: 'TARGETS', origin: 'ORIGIN', ai: 'AI CRAWLERS' },
         vol: {
             hourly: 'per hour, over {n} days',
             daily: 'per day, over {n} days',
@@ -157,6 +184,32 @@ const translations = {
             debug: { name: 'Diagnostic tools', wanted: 'A debugging endpoint left open in production: Spring Actuator, phpinfo, Swagger, server-status. They describe the application from the inside.' },
             backup: { name: 'Forgotten backups', wanted: 'An archive or an SQL dump dropped at the root "just for the migration": the whole site and its database in one download.' },
             shell: { name: 'Scripts and backdoors', wanted: 'A vulnerable PHP script, or the backdoor left by a previous attacker: bots also steal machines from one another.' },
+        },
+        ai: {
+            intro: "These are not looking for a flaw: they read the actual pages, to train a language model, feed an answer engine or answer a user's question. They are counted apart, whatever the server answered, and appear in none of the figures above.",
+            last24: 'AI crawler requests in 24 hours: {n}.',
+            share: '{pct}% of these requests',
+            what: 'what they do with it',
+            agents: 'crawlers',
+            unknown: 'Other operator',
+            unknownWhat: 'This operator is produced by the export but has no description on this page yet.',
+            none: 'No known AI crawler came by over the last {n} days.',
+            windowNote: 'Over the last {n} days, pages served and dead links alike. A crawler is recognised by the name it declares in its User-Agent: anyone can pass for GPTBot, and a crawler can also keep its name to itself.',
+        },
+        operators: {
+            openai: { name: 'OpenAI', what: 'GPTBot collects to train the GPT models, OAI-SearchBot indexes for ChatGPT search, and ChatGPT-User opens a page when a user asks it to.' },
+            anthropic: { name: 'Anthropic', what: 'ClaudeBot collects to train the Claude models, Claude-SearchBot indexes for search, and Claude-User opens a page on behalf of a user. anthropic-ai is an older name.' },
+            google: { name: 'Google', what: 'Google-CloudVertexBot reads pages for the agents Google Cloud customers build on Vertex AI. Gemini learns from what Googlebot, the search engine crawler, reads: that can be refused with the Google-Extended token in robots.txt, but cannot be told apart in the log.' },
+            meta: { name: 'Meta', what: 'meta-externalagent collects to train the Llama models and Meta AI products; meta-externalfetcher reads a page on behalf of a user.' },
+            bytedance: { name: 'ByteDance', what: 'Bytespider collects for the models of the company behind TikTok. It has a reputation for not always honouring robots.txt.' },
+            amazon: { name: 'Amazon', what: 'Amazonbot improves Amazon services, Alexa included, and what it reads may be used to train its AI models.' },
+            perplexity: { name: 'Perplexity', what: 'PerplexityBot indexes for the Perplexity answer engine; Perplexity-User reads a page when a user asks a question.' },
+            commoncrawl: { name: 'Common Crawl', what: 'CCBot builds Common Crawl, an open archive of the web. It is one of the corpora most large language models were trained on: one visit here feeds models from many companies.' },
+            mistral: { name: 'Mistral AI', what: 'MistralAI-User reads a page on behalf of a user of Le Chat, the Mistral AI assistant.' },
+            cohere: { name: 'Cohere', what: 'cohere-training-data-crawler collects to train the Cohere models; cohere-ai is the agent of its products.' },
+            ai2: { name: 'Ai2', what: 'AI2Bot collects for the open models of the Allen Institute for AI, whose training data is published.' },
+            diffbot: { name: 'Diffbot', what: 'Diffbot turns pages into structured data and sells it, among other uses to train models and feed knowledge graphs.' },
+            you: { name: 'You.com', what: 'YouBot indexes for You.com, an AI-based search engine.' },
         },
         geo: {
             intro: 'Where the probes come from, according to the address that sends them.',
